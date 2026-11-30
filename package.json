@@ -1,13 +1,25 @@
 {
   "name": "thai-tax",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Thai business tax formulas: VAT, withholding tax, filing due dates, late-filing surcharge",
   "type": "module",
   "main": "thai-tax.mjs",
   "exports": "./thai-tax.mjs",
-  "files": ["thai-tax.mjs"],
-  "scripts": { "test": "node --test" },
-  "keywords": ["thai", "thailand", "tax", "vat", "withholding-tax", "ภาษี", "ภาษีหัก-ณ-ที่จ่าย"],
+  "files": [
+    "thai-tax.mjs"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "thai",
+    "thailand",
+    "tax",
+    "vat",
+    "withholding-tax",
+    "ภาษี",
+    "ภาษีหัก-ณ-ที่จ่าย"
+  ],
   "license": "MIT",
   "homepage": "https://magbizcloud.com/tools"
 }

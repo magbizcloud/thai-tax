@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { vat, withholding, monthlyDue, yearlyDue, lateFiling, MONTHLY_FORMS, addMonths } from "./thai-tax.mjs"
+import { vat, withholding, monthlyDue, yearlyDue, lateFiling, MONTHLY_FORMS, addMonths, corporateTax, halfYearTax, citIsSme, ssoContribution, ssoRateOn, personalIncomeTax, annualIncomeTax, monthlyPayroll, stampDuty, depreciationAt, depreciationSchedule } from "./thai-tax.mjs"
 
 const form = (code) => MONTHLY_FORMS.find((f) => f.code === code)
 
@@ -40,4 +40,50 @@ test("ยื่นช้า: เงินเพิ่ม (เศษเดือ�
 test("บวกเดือนชนสิ้นเดือน", () => {
   assert.equal(addMonths("2027-01-31", 1), "2027-02-28")
   assert.equal(addMonths("2028-01-31", 1), "2028-02-29")
+})
+
+test("ภาษีเงินได้นิติบุคคล: SME ตามขั้น · ทั่วไป 20% · ภ.ง.ด.51 ครึ่งหนึ่ง", () => {
+  assert.equal(corporateTax(300000, { sme: true }).tax, 0)
+  assert.equal(corporateTax(1000000, { sme: true }).tax, 105000)
+  assert.equal(corporateTax(5000000, { sme: true }).tax, 805000)
+  assert.equal(corporateTax(1000000).tax, 200000)
+  assert.equal(corporateTax(-50000, { sme: true }).tax, 0)
+  assert.equal(corporateTax(300000.33, { sme: true }).tax, 0.05)
+  assert.equal(citIsSme({ capital: 5000000, sales: 30000000 }), true)
+  assert.equal(citIsSme({ capital: 5000001, sales: 1 }), false)
+  assert.deepEqual(halfYearTax(1000000, { sme: true, withheld: 10000 }), { yearTax: 105000, half: 52500, payable: 42500 })
+})
+
+test("ประกันสังคม 5% ขั้นต่ำ/ขั้นสูงตามวันที่มีผล", () => {
+  const r = ssoRateOn("2026-10-31")
+  assert.deepEqual([0, 1000, 12345, 12350, 17500, 30000].map((w) => ssoContribution(w, r)), [0, 83, 617, 618, 875, 875])
+  assert.equal(ssoRateOn("2025-12-31").max, 15000)
+  assert.equal(ssoRateOn("2029-01-01").max, 20000)
+  assert.equal(ssoRateOn("2032-05-01").max, 23000)
+})
+
+test("ภาษีเงินได้บุคคลธรรมดา: อัตราก้าวหน้า · ลดหย่อน · เงินเดือนรายเดือนและโบนัส", () => {
+  assert.deepEqual([0, 150000, 300000, 500000, 1000000, 6000000].map(personalIncomeTax), [0, 0, 7500, 27500, 115000, 1615000])
+  assert.equal(annualIncomeTax({ income: 360000, sso: 10500 }), 1975)
+  assert.equal(annualIncomeTax({ income: 360000, sso: 10500, spouse: 3 }), 0)
+  assert.equal(annualIncomeTax({ income: 1200000, sso: 10500, parent: 5, life: 80000, health: 30000 }), personalIncomeTax(1029500 - 120000 - 100000))
+  const m = monthlyPayroll({ salary: 30000, bonus: 60000, date: "2026-12-01" })
+  assert.deepEqual([m.sso, m.wht, m.net, m.bonusWht], [875, 164.58, 28960.42, 3000])
+})
+
+test("อากรแสตมป์: ทุกจำนวนเงินหรือเศษ · เพดานเงินกู้ · คู่ฉบับ", () => {
+  assert.deepEqual(stampDuty("loan", 50000, { copies: 1 }).total, 30)
+  assert.equal(stampDuty("loan", 50000000).duty, 10000)
+  assert.equal(stampDuty("work", 1500).duty, 2)
+  assert.equal(stampDuty("lease", 540000).duty, 540)
+})
+
+test("ค่าเสื่อมเส้นตรง: คิดตามวันในรอบบัญชี · ปีอธิกสุรทิน · รวมเท่าราคาทุน", () => {
+  assert.equal(depreciationAt({ cost: 100000, start: "2026-04-15", months: 60 }, "2026-12-31"), 14301.37)
+  assert.equal(depreciationAt({ cost: 100000, start: "2026-04-15", months: 60 }, "2028-12-31"), 54301.37)
+  assert.equal(depreciationAt({ cost: 33333.33, salvage: 1, start: "2027-07-01", months: 36 }, "2028-12-31"), 16711.83)
+  assert.equal(depreciationAt({ cost: 5000000, start: "2026-10-20", months: 240, fyStart: 4 }, "2027-03-31"), 111643.84)
+  const rows = depreciationSchedule({ cost: 100000, start: "2026-04-15", months: 60 })
+  assert.equal(rows.length, 6)
+  assert.equal(Math.round(rows.reduce((t, r) => t + r.dep, 0) * 100), 10000000)
 })
