@@ -1,7 +1,17 @@
 {
   "name": "thai-tax",
-  "version": "0.2.0",
-  "description": "Thai business tax formulas: VAT, withholding tax, filing due dates, late-filing surcharge",
+  "version": "0.2.1",
+  "description": "Thai business tax formulas: VAT, withholding tax, filing due dates, late-filing surcharge, corporate income tax, payroll, stamp duty and depreciation",
+  "author": "Magbiz (https://magbizcloud.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/magbizcloud/thai-tax#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/magbizcloud/thai-tax.git"
+  },
+  "bugs": {
+    "url": "https://github.com/magbizcloud/thai-tax/issues"
+  },
   "type": "module",
   "main": "thai-tax.mjs",
   "exports": "./thai-tax.mjs",
@@ -19,7 +29,5 @@
     "withholding-tax",
     "ภาษี",
     "ภาษีหัก-ณ-ที่จ่าย"
-  ],
-  "license": "MIT",
-  "homepage": "https://magbizcloud.com/tools"
+  ]
 }
